@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Character Development App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', Courier, monospace;
+            background: linear-gradient(180deg, #0a0a0a 0%, #1a1a1a 50%, #0f0f0f 100%);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,255,255,0.01) 2px, rgba(255,255,255,0.01) 4px),
+                repeating-linear-gradient(90deg, transparent, transparent 2px, rgba(255,255,255,0.01) 2px, rgba(255,255,255,0.01) 4px);
+            pointer-events: none;
+            z-index: 1;
+            animation: flicker 0.15s infinite;
+        }
+
+        @keyframes flicker {
+            0%, 100% { opacity: 0.95; }
+            50% { opacity: 1; }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #121212;
+            border-radius: 0;
+            box-shadow: 0 0 80px rgba(0,0,0,0.9), inset 0 0 100px rgba(0,0,0,0.5);
+            overflow: hidden;
+            border: 1px solid #2a2a2a;
+            position: relative;
+            z-index: 2;
+        }
+
+        .header {
+            background: linear-gradient(180deg, #1a1a1a 0%, #0d0d0d 100%);
+            color: #d4d4d4;
+            padding: 30px;
+            text-align: center;
+            border-bottom: 1px solid #2a2a2a;
+            position: relative;
+        }
+
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #444, transparent);
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            letter-spacing: 8px;
+            text-transform: uppercase;
+            color: #888;
+            text-shadow: 0 0 20px rgba(255,255,255,0.1);
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 0;
+            background: rgba(0,0,0,0.4);
+            border-radius: 0;
+            padding: 5px;
+            margin-top: 20px;
+            border: 1px solid #2a2a2a;
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 12px 20px;
+            background: transparent;
+            color: #666;
+            border: none;
+            border-radius: 0;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-family: 'Courier New', Courier, monospace;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .nav-tab:hover {
+            background: rgba(255,255,255,0.05);
+            color: #999;
+        }
+
+        .nav-tab.active {
+            background: #1a1a1a;
+            color: #ccc;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+        }
+
+        .main-content {
+            display: flex;
+            min-height: 600px;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: #0d0d0d;
+            border-right: 1px solid #2a2a2a;
+            padding: 20px;
+            position: relative;
+        }
+
+        .sidebar::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 0;
+            width: 1px;
+            height: 100%;
+            background: linear-gradient(180deg, transparent, #444, transparent);
+        }
+
+        .sidebar h2 {
+            color: #666;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            font-weight: 400;
+        }
+
+        .character-list {
+            list-style: none;
+            margin-bottom: 20px;
+        }
+
+        .character-item {
+            padding: 12px;
+            margin-bottom: 8px;
+            background: #1a1a1a;
+            border-radius: 0;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid #2a2a2a;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #888;
+            font-size: 0.9em;
+        }
+
+        .character-item:hover {
+            background: #222;
+            transform: translateX(3px);
+            box-shadow: -3px 0 0 #444;
+        }
+
+        .character-item.active {
+            background: #252525;
+            color: #ccc;
+            border-color: #444;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+        }
+
+        .delete-btn {
+            background: #3a1a1a;
+            color: #666;
+            border: 1px solid #2a2a2a;
+            padding: 4px 8px;
+            border-radius: 0;
+            cursor: pointer;
+            font-size: 0.8em;
+            opacity: 0.7;
+            transition: all 0.3s;
+        }
+
+        .delete-btn:hover {
+            opacity: 1;
+            background: #4a2a2a;
+            color: #999;
+        }
+
+        .add-character-btn {
+            width: 100%;
+            padding: 12px;
+            background: #1a1a1a;
+            color: #666;
+            border: 1px solid #2a2a2a;
+            border-radius: 0;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: all 0.3s;
+            font-family: 'Courier New', Courier, monospace;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .add-character-btn:hover {
+            background: #252525;
+            color: #888;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+        }
+
+        .content-area {
+            flex: 1;
+            padding: 30px;
+            background: #121212;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #444;
+            padding: 60px 20px;
+        }
+
+        .empty-state h2 {
+            font-size: 1.8em;
+            margin-bottom: 10px;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            font-weight: 400;
+        }
+
+        .character-form {
+            display: none;
+        }
+
+        .character-form.active {
+            display: block;
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+            border: 1px solid #2a2a2a;
+            padding: 20px;
+            background: #0d0d0d;
+            position: relative;
+        }
+
+        .form-section::before {
+            content: '';
+            position: absolute;
+            top: -1px;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #444, transparent);
+        }
+
+        .form-section h3 {
+            color: #666;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #2a2a2a;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            font-weight: 400;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+            letter-spacing: 1px;
+            font-size: 0.85em;
+            text-transform: uppercase;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #2a2a2a;
+            border-radius: 0;
+            font-size: 1em;
+            font-family: 'Courier New', Courier, monospace;
+            transition: all 0.3s;
+            background: #0a0a0a;
+            color: #999;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #444;
+            background: #0d0d0d;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+        }
+
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+            line-height: 1.6;
+        }
+
+        .save-btn {
+            padding: 12px 30px;
+            background: #1a1a1a;
+            color: #666;
+            border: 1px solid #2a2a2a;
+            border-radius: 0;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: all 0.3s;
+            font-family: 'Courier New', Courier, monospace;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .save-btn:hover {
+            background: #252525;
+            color: #888;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+        }
+
+        .save-indicator {
+            display: inline-block;
+            margin-left: 15px;
+            color: #555;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        .save-indicator.show {
+            opacity: 1;
+        }
+
+        .upload-btn {
+            padding: 10px 20px;
+            background: #1a1a1a;
+            color: #666;
+            border: 1px solid #2a2a2a;
+            border-radius: 0;
+            cursor: pointer;
+            font-size: 0.95em;
+            font-weight: bold;
+            transition: all 0.3s;
+            font-family: 'Courier New', Courier, monospace;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .upload-btn:hover {
+            background: #252525;
+            color: #888;
+        }
+
+        .image-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+            padding: 15px;
+            background: #0a0a0a;
+            border-radius: 0;
+            min-height: 100px;
+            border: 1px solid #2a2a2a;
+        }
+
+        .image-gallery.empty {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #444;
+            font-style: italic;
+        }
+
+        .gallery-item {
+            position: relative;
+            aspect-ratio: 1;
+            border-radius: 0;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(0,0,0,0.8);
+            transition: transform 0.3s;
+            border: 1px solid #2a2a2a;
+        }
+
+        .gallery-item:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(0,0,0,0.9);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            cursor: pointer;
+            filter: grayscale(30%) contrast(110%);
+        }
+
+        .gallery-item-delete {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: rgba(26, 26, 26, 0.95);
+            color: #666;
+            border: 1px solid #2a2a2a;
+            border-radius: 0;
+            width: 25px;
+            height: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .gallery-item:hover .gallery-item-delete {
+            opacity: 1;
+        }
+
+        .lightbox {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .lightbox.active {
+            display: flex;
+        }
+
+        .lightbox img {
+            max-width: 90%;
+            max-height: 90%;
+            object-fit: contain;
+            border-radius: 0;
+            border: 1px solid #2a2a2a;
+            box-shadow: 0 0 80px rgba(0,0,0,0.9);
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: #666;
+            font-size: 40px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            transition: color 0.3s;
+        }
+
+        .lightbox-close:hover {
+            color: #999;
+        }
+
+        .export-btn {
+            padding: 12px 30px;
+            background: #1a1a1a;
+            color: #666;
+            border: 1px solid #2a2a2a;
+            border-radius: 0;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: all 0.3s;
+            font-family: 'Courier New', Courier, monospace;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-left: 15px;
+        }
+
+        .export-btn:hover {
+            background: #252525;
+            color: #888;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+        }
+
+        .import-btn {
+            padding: 12px 30px;
+            background: #1a1a1a;
+            color: #666;
+            border: 1px solid #2a2a2a;
+            border-radius: 0;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: all 0.3s;
+            font-family: 'Courier New', Courier, monospace;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-left: 15px;
+        }
+
+        .import-btn:hover {
+            background: #252525;
+            color: #888;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>⬛ PRODUCTION ⬛</h1>
+        <p style="color: #555; letter-spacing: 2px; font-size: 0.9em;">DEVELOPMENT SYSTEM</p>
+        <div class="nav-tabs">
+            <button class="nav-tab active" data-section="characters">👤 CHARACTERS</button>
+            <button class="nav-tab" data-section="story">📄 STORY</button>
+            <button class="nav-tab" data-section="script">▶ SCRIPT</button>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <!-- Characters Section -->
+        <div class="section-content" id="charactersSection">
+            <div class="sidebar">
+                <h2>Characters</h2>
+                <ul class="character-list" id="characterList"></ul>
+                <button class="add-character-btn" id="addCharacterBtn">+ New Character</button>
+            </div>
+
+            <div class="content-area">
+                <div class="empty-state" id="emptyState">
+                    <h2>No Character Selected</h2>
+                    <p>Select a character from the list or create a new one to get started!</p>
+                </div>
+
+                <div class="character-form" id="characterForm">
+                    <div class="form-section">
+                        <h3>📋 Basic Information</h3>
+                        <div class="form-group">
+                            <label for="characterName">Character Name</label>
+                            <input type="text" id="characterName" placeholder="Enter character name">
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>📖 Background</h3>
+                        <div class="form-group">
+                            <label for="background">Background Story</label>
+                            <textarea id="background" placeholder="Describe the character's history, origins, and past experiences..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>🎭 Mannerisms</h3>
+                        <div class="form-group">
+                            <label for="mannerisms">Personality & Mannerisms</label>
+                            <textarea id="mannerisms" placeholder="How does the character behave? Speech patterns, gestures, quirks..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>🎨 Design</h3>
+                        <div class="form-group">
+                            <label for="design">Physical Appearance & Design</label>
+                            <textarea id="design" placeholder="Describe physical features, clothing style, distinctive marks..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Design Gallery</label>
+                            <div class="gallery-upload">
+                                <input type="file" id="imageUpload" accept="image/*" multiple style="display: none;">
+                                <button class="upload-btn" id="uploadBtn">📸 Upload Images</button>
+                            </div>
+                            <div class="image-gallery" id="imageGallery"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>📝 Notes</h3>
+                        <div class="form-group">
+                            <label for="notes">Additional Notes</label>
+                            <textarea id="notes" placeholder="Any other important details, ideas, or reminders..."></textarea>
+                        </div>
+                    </div>
+
+                    <button class="save-btn" id="saveBtn">Save Character</button>
+                    <button class="export-btn" id="exportBtn">Export to TXT</button>
+                    <button class="import-btn" id="importBtn">Import TXT</button>
+                    <input type="file" id="importFile" accept=".txt" style="display: none;">
+                    <span class="save-indicator" id="saveIndicator">✓ Saved!</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Story Section -->
+        <div class="section-content" id="storySection" style="display: none;">
+            <div class="sidebar">
+                <h2>Story Chapters</h2>
+                <ul class="character-list" id="chapterList"></ul>
+                <button class="add-character-btn" id="addChapterBtn">+ New Chapter</button>
+            </div>
+
+            <div class="content-area">
+                <div class="empty-state" id="emptyStateStory">
+                    <h2>No Chapter Selected</h2>
+                    <p>Select a chapter from the list or create a new one to start writing your story!</p>
+                </div>
+
+                <div class="character-form" id="chapterForm">
+                    <div class="form-section">
+                        <h3>📋 Chapter Information</h3>
+                        <div class="form-group">
+                            <label for="chapterTitle">Chapter Title</label>
+                            <input type="text" id="chapterTitle" placeholder="Enter chapter title">
+                        </div>
+                        <div class="form-group">
+                            <label for="chapterNumber">Chapter Number</label>
+                            <input type="number" id="chapterNumber" placeholder="1" min="1">
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>📖 Story Content</h3>
+                        <div class="form-group">
+                            <label for="chapterSummary">Chapter Summary</label>
+                            <textarea id="chapterSummary" placeholder="Brief summary of what happens in this chapter..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="chapterContent">Story Content</label>
+                            <textarea id="chapterContent" style="min-height: 300px;" placeholder="Write your story content here..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>📝 Chapter Notes</h3>
+                        <div class="form-group">
+                            <label for="chapterNotes">Notes & Ideas</label>
+                            <textarea id="chapterNotes" placeholder="Plot points, character development, scene ideas..."></textarea>
+                        </div>
+                    </div>
+
+                    <button class="save-btn" id="saveChapterBtn">Save Chapter</button>
+                    <button class="export-btn" id="exportChapterBtn">Export to TXT</button>
+                    <button class="import-btn" id="importChapterBtn">Import TXT</button>
+                    <input type="file" id="importChapterFile" accept=".txt" style="display: none;">
+                    <span class="save-indicator" id="saveChapterIndicator">✓ Saved!</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Script Section -->
+        <div class="section-content" id="scriptSection" style="display: none;">
+            <div class="sidebar">
+                <h2>Script Scenes</h2>
+                <ul class="character-list" id="sceneList"></ul>
+                <button class="add-character-btn" id="addSceneBtn">+ New Scene</button>
+            </div>
+
+            <div class="content-area">
+                <div class="empty-state" id="emptyStateScript">
+                    <h2>No Scene Selected</h2>
+                    <p>Select a scene from the list or create a new one to start writing your script!</p>
+                </div>
+
+                <div class="character-form" id="sceneForm">
+                    <div class="form-section">
+                        <h3>🎬 Scene Information</h3>
+                        <div class="form-group">
+                            <label for="sceneTitle">Scene Title</label>
+                            <input type="text" id="sceneTitle" placeholder="INT. COFFEE SHOP - DAY">
+                        </div>
+                        <div class="form-group">
+                            <label for="sceneNumber">Scene Number</label>
+                            <input type="number" id="sceneNumber" placeholder="1" min="1">
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>📝 Script Content</h3>
+                        <div class="form-group">
+                            <label for="sceneDescription">Scene Description</label>
+                            <textarea id="sceneDescription" placeholder="Setting, mood, what's happening..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="sceneDialogue">Dialogue & Action</label>
+                            <textarea id="sceneDialogue" style="min-height: 300px; font-family: 'Courier New', monospace;" placeholder="Write your script here in standard screenplay format...
+
+Example:
+JOHN
+(excited)
+I can't believe we made it!
+
+SARAH
+(smiling)
+I told you we would."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>📝 Scene Notes</h3>
+                        <div class="form-group">
+                            <label for="sceneNotes">Production Notes</label>
+                            <textarea id="sceneNotes" placeholder="Camera angles, lighting notes, blocking, special effects..."></textarea>
+                        </div>
+                    </div>
+
+                    <button class="save-btn" id="saveSceneBtn">Save Scene</button>
+                    <button class="export-btn" id="exportSceneBtn">Export to TXT</button>
+                    <button class="import-btn" id="importSceneBtn">Import TXT</button>
+                    <input type="file" id="importSceneFile" accept=".txt" style="display: none;">
+                    <span class="save-indicator" id="saveSceneIndicator">✓ Saved!</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="lightbox" id="lightbox">
+    <button class="lightbox-close" id="lightboxClose">&times;</button>
+    <img id="lightboxImage" src="" alt="Full size image">
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+    // Data storage
+    let characters = [];
+    let chapters = [];
+    let scenes = [];
+    let currentCharacterId = null;
+    let currentChapterId = null;
+    let currentSceneId = null;
+    let characterIdCounter = 1;
+    let chapterIdCounter = 1;
+    let sceneIdCounter = 1;
+    let currentSection = 'characters';
+
+    // Load data from localStorage on startup
+    function loadFromStorage() {
+        const saved = localStorage.getItem('productionPlannerData');
+        if (saved) {
+            try {
+                const data = JSON.parse(saved);
+                characters = data.characters || [];
+                chapters = data.chapters || [];
+                scenes = data.scenes || [];
+                characterIdCounter = data.characterIdCounter || 1;
+                chapterIdCounter = data.chapterIdCounter || 1;
+                sceneIdCounter = data.sceneIdCounter || 1;
+
+                renderCharacterList();
+                renderChapterList();
+                renderSceneList();
+            } catch (e) {
+                console.error('Error loading data:', e);
+            }
+        }
+    }
+
+    // Save data to localStorage
+    function saveToStorage() {
+        const data = {
+            characters,
+            chapters,
+            scenes,
+            characterIdCounter,
+            chapterIdCounter,
+            sceneIdCounter
+        };
+        localStorage.setItem('productionPlannerData', JSON.stringify(data));
+    }
+
+    // Load data on page load
+    loadFromStorage();
+
+    // Navigation
+    const navTabs = document.querySelectorAll('.nav-tab');
+    const sections = {
+        characters: document.getElementById('charactersSection'),
+        story: document.getElementById('storySection'),
+        script: document.getElementById('scriptSection')
+    };
+
+    navTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            const sectionName = tab.dataset.section;
+            switchSection(sectionName);
+        });
+    });
+
+    function switchSection(sectionName) {
+        currentSection = sectionName;
+        navTabs.forEach(tab => {
+            tab.classList.toggle('active', tab.dataset.section === sectionName);
+        });
+        Object.keys(sections).forEach(key => {
+            sections[key].style.display = key === sectionName ? 'flex' : 'none';
+        });
+    }
+
+    // Character Management
+    const characterList = document.getElementById('characterList');
+    const addCharacterBtn = document.getElementById('addCharacterBtn');
+    const emptyState = document.getElementById('emptyState');
+    const characterForm = document.getElementById('characterForm');
+    const saveBtn = document.getElementById('saveBtn');
+    const saveIndicator = document.getElementById('saveIndicator');
+    const exportBtn = document.getElementById('exportBtn');
+    const importBtn = document.getElementById('importBtn');
+    const importFile = document.getElementById('importFile');
+
+    // TXT Export Function for Characters
+    exportBtn.addEventListener('click', () => {
+        if (!currentCharacterId) return;
+
+        const character = characters.find(c => c.id === currentCharacterId);
+        if (!character) return;
+
+        let txtContent = '';
+        txtContent += '====================================\n';
+        txtContent += 'CHARACTER DOCUMENT\n';
+        txtContent += '====================================\n\n';
+        txtContent += `NAME: ${character.name || 'Unnamed Character'}\n\n`;
+        txtContent += '------------------------------------\n\n';
+
+        if (character.background) {
+            txtContent += 'BACKGROUND:\n';
+            txtContent += character.background + '\n\n';
+            txtContent += '------------------------------------\n\n';
+        }
+
+        if (character.mannerisms) {
+            txtContent += 'MANNERISMS:\n';
+            txtContent += character.mannerisms + '\n\n';
+            txtContent += '------------------------------------\n\n';
+        }
+
+        if (character.design) {
+            txtContent += 'DESIGN:\n';
+            txtContent += character.design + '\n\n';
+            txtContent += '------------------------------------\n\n';
+        }
+
+        if (character.notes) {
+            txtContent += 'NOTES:\n';
+            txtContent += character.notes + '\n\n';
+            txtContent += '------------------------------------\n\n';
+        }
+
+        const blob = new Blob([txtContent], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        const fileName = `${character.name || 'character'}_document.txt`.replace(/[^a-z0-9]/gi, '_').toLowerCase();
+        a.download = fileName;
+        a.click();
+        URL.revokeObjectURL(url);
+    });
+
+    // TXT Import Function for Characters
+    importBtn.addEventListener('click', () => {
+        importFile.click();
+    });
+
+    importFile.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file || !currentCharacterId) return;
+
+        const reader = new FileReader();
+        reader.onload = (event) => {
+            const content = event.target.result;
+            const character = characters.find(c => c.id === currentCharacterId);
+            if (!character) return;
+
+            // Parse the text file
+            const lines = content.split('\n');
+            let currentSection = '';
+            let sectionContent = '';
+
+            const sections = {
+                name: '',
+                background: '',
+                mannerisms: '',
+                design: '',
+                notes: ''
+            };
+
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i].trim();
+
+                if (line.startsWith('NAME:')) {
+                    sections.name = line.replace('NAME:', '').trim();
+                } else if (line === 'BACKGROUND:') {
+                    currentSection = 'background';
+                    sectionContent = '';
+                } else if (line === 'MANNERISMS:') {
+                    if (currentSection) sections[currentSection] = sectionContent.trim();
+                    currentSection = 'mannerisms';
+                    sectionContent = '';
+                } else if (line === 'DESIGN:') {
+                    if (currentSection) sections[currentSection] = sectionContent.trim();
+                    currentSection = 'design';
+                    sectionContent = '';
+                } else if (line === 'NOTES:') {
+                    if (currentSection) sections[currentSection] = sectionContent.trim();
+                    currentSection = 'notes';
+                    sectionContent = '';
+                } else if (line !== '====================================' &&
+                           line !== '------------------------------------' &&
+                           line !== 'CHARACTER DOCUMENT' &&
+                           currentSection) {
+                    sectionContent += line + '\n';
+                }
+            }
+
+            if (currentSection) {
+                sections[currentSection] = sectionContent.trim();
+            }
+
+            // Update character with imported data
+            if (sections.name) character.name = sections.name;
+            if (sections.background) character.background = sections.background;
+            if (sections.mannerisms) character.mannerisms = sections.mannerisms;
+            if (sections.design) character.design = sections.design;
+            if (sections.notes) character.notes = sections.notes;
+
+            saveToStorage();
+            selectCharacter(character.id);
+
+            alert('Character data imported successfully!');
+        };
+
+        reader.readAsText(file);
+        e.target.value = '';
+    });
+
+    function createNewCharacter() {
+        const newCharacter = {
+            id: characterIdCounter++,
+            name: 'New Character',
+            background: '',
+            mannerisms: '',
+            design: '',
+            notes: '',
+            images: []
+        };
+        characters.push(newCharacter);
+        saveToStorage();
+        renderCharacterList();
+        selectCharacter(newCharacter.id);
+    }
+
+    function renderCharacterList() {
+        characterList.innerHTML = '';
+        characters.forEach(char => {
+            const li = document.createElement('li');
+            li.className = 'character-item';
+            if (char.id === currentCharacterId) {
+                li.classList.add('active');
+            }
+
+            const nameSpan = document.createElement('span');
+            nameSpan.textContent = char.name || 'Unnamed Character';
+
+            const deleteBtn = document.createElement('button');
+            deleteBtn.className = 'delete-btn';
+            deleteBtn.textContent = '×';
+            deleteBtn.onclick = (e) => {
+                e.stopPropagation();
+                deleteCharacter(char.id);
+            };
+
+            li.appendChild(nameSpan);
+            li.appendChild(deleteBtn);
+            li.onclick = () => selectCharacter(char.id);
+            characterList.appendChild(li);
+        });
+    }
+
+    function selectCharacter(id) {
+        currentCharacterId = id;
+        const character = characters.find(c => c.id === id);
+        if (character) {
+            document.getElementById('characterName').value = character.name || '';
+            document.getElementById('background').value = character.background || '';
+            document.getElementById('mannerisms').value = character.mannerisms || '';
+            document.getElementById('design').value = character.design || '';
+            document.getElementById('notes').value = character.notes || '';
+
+            renderGallery(character.images || []);
+
+            emptyState.style.display = 'none';
+            characterForm.classList.add('active');
+            renderCharacterList();
+        }
+    }
+
+    function deleteCharacter(id) {
+        if (confirm('Are you sure you want to delete this character?')) {
+            characters = characters.filter(c => c.id !== id);
+            if (currentCharacterId === id) {
+                currentCharacterId = null;
+                emptyState.style.display = 'block';
+                characterForm.classList.remove('active');
+            }
+            saveToStorage();
+            renderCharacterList();
+        }
+    }
+
+    function saveCurrentCharacter() {
+        if (currentCharacterId) {
+            const character = characters.find(c => c.id === currentCharacterId);
+            if (character) {
+                character.name = document.getElementById('characterName').value;
+                character.background = document.getElementById('background').value;
+                character.mannerisms = document.getElementById('mannerisms').value;
+                character.design = document.getElementById('design').value;
+                character.notes = document.getElementById('notes').value;
+
+                saveToStorage();
+                renderCharacterList();
+
+                saveIndicator.classList.add('show');
+                setTimeout(() => {
+                    saveIndicator.classList.remove('show');
+                }, 2000);
+            }
+        }
+    }
+
+    addCharacterBtn.addEventListener('click', createNewCharacter);
+    saveBtn.addEventListener('click', saveCurrentCharacter);
+
+    const imageUpload = document.getElementById('imageUpload');
+    const uploadBtn = document.getElementById('uploadBtn');
+    const imageGallery = document.getElementById('imageGallery');
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImage = document.getElementById('lightboxImage');
+    const lightboxClose = document.getElementById('lightboxClose');
+
+    uploadBtn.addEventListener('click', () => {
+        imageUpload.click();
+    });
+
+    imageUpload.addEventListener('change', (e) => {
+        const files = Array.from(e.target.files);
+        const character = characters.find(c => c.id === currentCharacterId);
+
+        if (character && files.length > 0) {
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    if (!character.images) {
+                        character.images = [];
+                    }
+                    character.images.push({
+                        id: Date.now() + Math.random(),
+                        data: event.target.result
+                    });
+                    saveToStorage();
+                    renderGallery(character.images);
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+        imageUpload.value = '';
+    });
+
+    function renderGallery(images) {
+        imageGallery.innerHTML = '';
+
+        if (!images || images.length === 0) {
+            imageGallery.classList.add('empty');
+            imageGallery.textContent = 'No images yet. Upload some to get started!';
+            return;
+        }
+
+        imageGallery.classList.remove('empty');
+
+        images.forEach(img => {
+            const item = document.createElement('div');
+            item.className = 'gallery-item';
+
+            const imgEl = document.createElement('img');
+            imgEl.src = img.data;
+            imgEl.alt = 'Character design';
+            imgEl.addEventListener('click', () => {
+                lightboxImage.src = img.data;
+                lightbox.classList.add('active');
+            });
+
+            const deleteBtn = document.createElement('button');
+            deleteBtn.className = 'gallery-item-delete';
+            deleteBtn.textContent = '×';
+            deleteBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                deleteImage(img.id);
+            });
+
+            item.appendChild(imgEl);
+            item.appendChild(deleteBtn);
+            imageGallery.appendChild(item);
+        });
+    }
+
+    function deleteImage(imageId) {
+        const character = characters.find(c => c.id === currentCharacterId);
+        if (character) {
+            character.images = character.images.filter(img => img.id !== imageId);
+            saveToStorage();
+            renderGallery(character.images);
+        }
+    }
+
+    lightboxClose.addEventListener('click', () => {
+        lightbox.classList.remove('active');
+    });
+
+                lightbox.addEventListener('click', (e) => {
+        if (e.target === lightbox) {
+            lightbox.classList.remove('active');
+        }
+    });
+
+    // Chapter Management
+    const chapterList = document.getElementById('chapterList');
+    const addChapterBtn = document.getElementById('addChapterBtn');
+    const emptyStateStory = document.getElementById('emptyStateStory');
+    const chapterForm = document.getElementById('chapterForm');
+    const saveChapterBtn = document.getElementById('saveChapterBtn');
+    const saveChapterIndicator = document.getElementById('saveChapterIndicator');
+    const exportChapterBtn = document.getElementById('exportChapterBtn');
+    const importChapterBtn = document.getElementById('importChapterBtn');
+    const importChapterFile = document.getElementById('importChapterFile');
+
+    // TXT Export Function for Chapters
+    exportChapterBtn.addEventListener('click', () => {
+        if (!currentChapterId) return;
+
+        const chapter = chapters.find(c => c.id === currentChapterId);
+        if (!chapter) return;
+
+        let txtContent = '';
+        txtContent += '====================================\n';
+        txtContent += 'STORY CHAPTER\n';
+        txtContent += '====================================\n\n';
+        txtContent += `CHAPTER NUMBER: ${chapter.number}\n`;
+        txtContent += `TITLE: ${chapter.title || 'Untitled Chapter'}\n\n`;
+        txtContent += '------------------------------------\n\n';
+
+        if (chapter.summary) {
+            txtContent += 'SUMMARY:\n';
+            txtContent += chapter.summary + '\n\n';
+            txtContent += '------------------------------------\n\n';
+        }
+
+        if (chapter.content) {
+            txtContent += 'CONTENT:\n';
+            txtContent += chapter.content + '\n\n';
+            txtContent += '------------------------------------\n\n';
+        }
+
+        if (chapter.notes) {
+            txtContent += 'NOTES:\n';
+            txtContent += chapter.notes + '\n\n';
+            txtContent += '------------------------------------\n\n';
+        }
+
+        const blob = new Blob([txtContent], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        const fileName = `chapter_${chapter.number}_${chapter.title || 'untitled'}.txt`.replace(/[^a-z0-9]/gi, '_').toLowerCase();
+        a.download = fileName;
+        a.click();
+        URL.revokeObjectURL(url);
+    });
+
+    // TXT Import Function for Chapters
+    importChapterBtn.addEventListener('click', () => {
+        importChapterFile.click();
+    });
+
+    importChapterFile.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file || !currentChapterId) return;
+
+        const reader = new FileReader();
+        reader.onload = (event) => {
+            const content = event.target.result;
+            const chapter = chapters.find(c => c.id === currentChapterId);
+            if (!chapter) return;
+
+            const lines = content.split('\n');
+            let currentSection = '';
+            let sectionContent = '';
+
+            const sections = {
+                number: '',
+                title: '',
+                summary: '',
+                content: '',
+                notes: ''
+            };
+
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i].trim();
+
+                if (line.startsWith('CHAPTER NUMBER:')) {
+                    sections.number = line.replace('CHAPTER NUMBER:', '').trim();
+                } else if (line.startsWith('TITLE:')) {
+                    sections.title = line.replace('TITLE:', '').trim();
+                } else if (line === 'SUMMARY:') {
+                    currentSection = 'summary';
+                    sectionContent = '';
+                } else if (line === 'CONTENT:') {
+                    if (currentSection) sections[currentSection] = sectionContent.trim();
+                    currentSection = 'content';
+                    sectionContent = '';
+                } else if (line === 'NOTES:') {
+                    if (currentSection) sections[currentSection] = sectionContent.trim();
+                    currentSection = 'notes';
+                    sectionContent = '';
+                } else if (line !== '====================================' &&
+                           line !== '------------------------------------' &&
+                           line !== 'STORY CHAPTER' &&
+                           currentSection) {
+                    sectionContent += line + '\n';
+                }
+            }
+
+            if (currentSection) {
+                sections[currentSection] = sectionContent.trim();
+            }
+
+            if (sections.number) chapter.number = parseInt(sections.number) || chapter.number;
+            if (sections.title) chapter.title = sections.title;
+            if (sections.summary) chapter.summary = sections.summary;
+            if (sections.content) chapter.content = sections.content;
+            if (sections.notes) chapter.notes = sections.notes;
+
+            saveToStorage();
+            selectChapter(chapter.id);
+
+            alert('Chapter data imported successfully!');
+        };
+
+        reader.readAsText(file);
+        e.target.value = '';
+    });
+
+    function createNewChapter() {
+        const newChapter = {
+            id: chapterIdCounter++,
+            title: 'New Chapter',
+            number: chapters.length + 1,
+            summary: '',
+            content: '',
+            notes: ''
+        };
+        chapters.push(newChapter);
+        saveToStorage();
+        renderChapterList();
+        selectChapter(newChapter.id);
+    }
+
+    function renderChapterList() {
+        chapterList.innerHTML = '';
+        chapters.sort((a, b) => a.number - b.number).forEach(chapter => {
+            const li = document.createElement('li');
+            li.className = 'character-item';
+            if (chapter.id === currentChapterId) {
+                li.classList.add('active');
+            }
+
+            const nameSpan = document.createElement('span');
+            nameSpan.textContent = `${chapter.number}. ${chapter.title || 'Untitled Chapter'}`;
+
+            const deleteBtn = document.createElement('button');
+            deleteBtn.className = 'delete-btn';
+            deleteBtn.textContent = '×';
+            deleteBtn.onclick = (e) => {
+                e.stopPropagation();
+                deleteChapter(chapter.id);
+            };
+
+            li.appendChild(nameSpan);
+            li.appendChild(deleteBtn);
+            li.onclick = () => selectChapter(chapter.id);
+            chapterList.appendChild(li);
+        });
+    }
+
+    function selectChapter(id) {
+        currentChapterId = id;
+        const chapter = chapters.find(c => c.id === id);
+        if (chapter) {
+            document.getElementById('chapterTitle').value = chapter.title || '';
+            document.getElementById('chapterNumber').value = chapter.number || '';
+            document.getElementById('chapterSummary').value = chapter.summary || '';
+            document.getElementById('chapterContent').value = chapter.content || '';
+            document.getElementById('chapterNotes').value = chapter.notes || '';
+
+            emptyStateStory.style.display = 'none';
+            chapterForm.classList.add('active');
+            renderChapterList();
+        }
+    }
+
+    function deleteChapter(id) {
+        if (confirm('Are you sure you want to delete this chapter?')) {
+            chapters = chapters.filter(c => c.id !== id);
+            if (currentChapterId === id) {
+                currentChapterId = null;
+                emptyStateStory.style.display = 'block';
+                chapterForm.classList.remove('active');
+            }
+            saveToStorage();
+            renderChapterList();
+        }
+    }
+
+    function saveCurrentChapter() {
+        if (currentChapterId) {
+            const chapter = chapters.find(c => c.id === currentChapterId);
+            if (chapter) {
+                chapter.title = document.getElementById('chapterTitle').value;
+                chapter.number = parseInt(document.getElementById('chapterNumber').value) || 1;
+                chapter.summary = document.getElementById('chapterSummary').value;
+                chapter.content = document.getElementById('chapterContent').value;
+                chapter.notes = document.getElementById('chapterNotes').value;
+
+                saveToStorage();
+                renderChapterList();
+
+                saveChapterIndicator.classList.add('show');
+                setTimeout(() => {
+                    saveChapterIndicator.classList.remove('show');
+                }, 2000);
+            }
+        }
+    }
+
+    addChapterBtn.addEventListener('click', createNewChapter);
+    saveChapterBtn.addEventListener('click', saveCurrentChapter);
+
+    const chapterInputs = document.querySelectorAll('#chapterForm input, #chapterForm textarea');
+    chapterInputs.forEach(input => {
+        input.addEventListener('input', () => {
+            if (currentChapterId) {
+                saveCurrentChapter();
+            }
+        });
+    });
+
+    // Scene Management
+    const sceneList = document.getElementById('sceneList');
+    const addSceneBtn = document.getElementById('addSceneBtn');
+    const emptyStateScript = document.getElementById('emptyStateScript');
+    const sceneForm = document.getElementById('sceneForm');
+    const saveSceneBtn = document.getElementById('saveSceneBtn');
+    const saveSceneIndicator = document.getElementById('saveSceneIndicator');
+    const exportSceneBtn = document.getElementById('exportSceneBtn');
+    const importSceneBtn = document.getElementById('importSceneBtn');
+    const importSceneFile = document.getElementById('importSceneFile');
+
+    // TXT Export Function for Scenes
+    exportSceneBtn.addEventListener('click', () => {
+        if (!currentSceneId) return;
+
+        const scene = scenes.find(s => s.id === currentSceneId);
+        if (!scene) return;
+
+        let txtContent = '';
+        txtContent += '====================================\n';
+        txtContent += 'SCRIPT SCENE\n';
+        txtContent += '====================================\n\n';
+        txtContent += `SCENE NUMBER: ${scene.number}\n`;
+        txtContent += `TITLE: ${scene.title || 'Untitled Scene'}\n\n`;
+        txtContent += '------------------------------------\n\n';
+
+        if (scene.description) {
+            txtContent += 'DESCRIPTION:\n';
+            txtContent += scene.description + '\n\n';
+            txtContent += '------------------------------------\n\n';
+        }
+
+        if (scene.dialogue) {
+            txtContent += 'DIALOGUE:\n';
+            txtContent += scene.dialogue + '\n\n';
+            txtContent += '------------------------------------\n\n';
+        }
+
+        if (scene.notes) {
+            txtContent += 'NOTES:\n';
+            txtContent += scene.notes + '\n\n';
+            txtContent += '------------------------------------\n\n';
+        }
+
+        const blob = new Blob([txtContent], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        const fileName = `scene_${scene.number}_${scene.title || 'untitled'}.txt`.replace(/[^a-z0-9]/gi, '_').toLowerCase();
+        a.download = fileName;
+        a.click();
+        URL.revokeObjectURL(url);
+    });
+
+    // TXT Import Function for Scenes
+    importSceneBtn.addEventListener('click', () => {
+        importSceneFile.click();
+    });
+
+    importSceneFile.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file || !currentSceneId) return;
+
+        const reader = new FileReader();
+        reader.onload = (event) => {
+            const content = event.target.result;
+            const scene = scenes.find(s => s.id === currentSceneId);
+            if (!scene) return;
+
+            const lines = content.split('\n');
+            let currentSection = '';
+            let sectionContent = '';
+
+            const sections = {
+                number: '',
+                title: '',
+                description: '',
+                dialogue: '',
+                notes: ''
+            };
+
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i].trim();
+
+                if (line.startsWith('SCENE NUMBER:')) {
+                    sections.number = line.replace('SCENE NUMBER:', '').trim();
+                } else if (line.startsWith('TITLE:')) {
+                    sections.title = line.replace('TITLE:', '').trim();
+                } else if (line === 'DESCRIPTION:') {
+                    currentSection = 'description';
+                    sectionContent = '';
+                } else if (line === 'DIALOGUE:') {
+                    if (currentSection) sections[currentSection] = sectionContent.trim();
+                    currentSection = 'dialogue';
+                    sectionContent = '';
+                } else if (line === 'NOTES:') {
+                    if (currentSection) sections[currentSection] = sectionContent.trim();
+                    currentSection = 'notes';
+                    sectionContent = '';
+                } else if (line !== '====================================' &&
+                           line !== '------------------------------------' &&
+                           line !== 'SCRIPT SCENE' &&
+                           currentSection) {
+                    sectionContent += line + '\n';
+                }
+            }
+
+            if (currentSection) {
+                sections[currentSection] = sectionContent.trim();
+            }
+
+            if (sections.number) scene.number = parseInt(sections.number) || scene.number;
+            if (sections.title) scene.title = sections.title;
+            if (sections.description) scene.description = sections.description;
+            if (sections.dialogue) scene.dialogue = sections.dialogue;
+            if (sections.notes) scene.notes = sections.notes;
+
+            saveToStorage();
+            selectScene(scene.id);
+
+            alert('Scene data imported successfully!');
+        };
+
+        reader.readAsText(file);
+        e.target.value = '';
+    });
+
+    function createNewScene() {
+        const newScene = {
+            id: sceneIdCounter++,
+            title: 'New Scene',
+            number: scenes.length + 1,
+            description: '',
+            dialogue: '',
+            notes: ''
+        };
+        scenes.push(newScene);
+        saveToStorage();
+        renderSceneList();
+        selectScene(newScene.id);
+    }
+
+    function renderSceneList() {
+        sceneList.innerHTML = '';
+        scenes.sort((a, b) => a.number - b.number).forEach(scene => {
+            const li = document.createElement('li');
+            li.className = 'character-item';
+            if (scene.id === currentSceneId) {
+                li.classList.add('active');
+            }
+
+            const nameSpan = document.createElement('span');
+            nameSpan.textContent = `${scene.number}. ${scene.title || 'Untitled Scene'}`;
+
+            const deleteBtn = document.createElement('button');
+            deleteBtn.className = 'delete-btn';
+            deleteBtn.textContent = '×';
+            deleteBtn.onclick = (e) => {
+                e.stopPropagation();
+                deleteScene(scene.id);
+            };
+
+            li.appendChild(nameSpan);
+            li.appendChild(deleteBtn);
+            li.onclick = () => selectScene(scene.id);
+            sceneList.appendChild(li);
+        });
+    }
+
+    function selectScene(id) {
+        currentSceneId = id;
+        const scene = scenes.find(s => s.id === id);
+        if (scene) {
+            document.getElementById('sceneTitle').value = scene.title || '';
+            document.getElementById('sceneNumber').value = scene.number || '';
+            document.getElementById('sceneDescription').value = scene.description || '';
+            document.getElementById('sceneDialogue').value = scene.dialogue || '';
+            document.getElementById('sceneNotes').value = scene.notes || '';
+
+            emptyStateScript.style.display = 'none';
+            sceneForm.classList.add('active');
+            renderSceneList();
+        }
+    }
+
+    function deleteScene(id) {
+        if (confirm('Are you sure you want to delete this scene?')) {
+            scenes = scenes.filter(s => s.id !== id);
+            if (currentSceneId === id) {
+                currentSceneId = null;
+                emptyStateScript.style.display = 'block';
+                sceneForm.classList.remove('active');
+            }
+            saveToStorage();
+            renderSceneList();
+        }
+    }
+
+    function saveCurrentScene() {
+        if (currentSceneId) {
+            const scene = scenes.find(s => s.id === currentSceneId);
+            if (scene) {
+                scene.title = document.getElementById('sceneTitle').value;
+                scene.number = parseInt(document.getElementById('sceneNumber').value) || 1;
+                scene.description = document.getElementById('sceneDescription').value;
+                scene.dialogue = document.getElementById('sceneDialogue').value;
+                scene.notes = document.getElementById('sceneNotes').value;
+
+                saveToStorage();
+                renderSceneList();
+
+                saveSceneIndicator.classList.add('show');
+                setTimeout(() => {
+                    saveSceneIndicator.classList.remove('show');
+                }, 2000);
+            }
+        }
+    }
+
+    addSceneBtn.addEventListener('click', createNewScene);
+    saveSceneBtn.addEventListener('click', saveCurrentScene);
+
+    const sceneInputs = document.querySelectorAll('#sceneForm input, #sceneForm textarea');
+    sceneInputs.forEach(input => {
+        input.addEventListener('input', () => {
+            if (currentSceneId) {
+                saveCurrentScene();
+            }
+        });
+    });
+
+    const formInputs = document.querySelectorAll('#characterForm input, #characterForm textarea');
+    formInputs.forEach(input => {
+        input.addEventListener('input', () => {
+            if (currentCharacterId) {
+                saveCurrentCharacter();
+            }
+        });
+    });
+</script>
+</body>
+</html>
